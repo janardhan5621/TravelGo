@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+{% block title %}{{ destination.name }} — TravelGo{% endblock %}
+{% block content %}
+<section class="hero">
+  <div class="container">
+    <div class="hero-grid">
+      <div class="hero-copy">
+        <div class="meta" style="margin-bottom:8px;"><span>{{ destination.country }}</span><span>·</span><span>{{ destination.best_season }}</span></div>
+        <h1>{{ destination.name }}</h1>
+        <p>{{ destination.description }}</p>
+        <p class="mono" style="font-weight:600; color:var(--text);">Estimated budget: ${{ "{:,.0f}".format(destination.estimated_budget) }} per traveller</p>
+        <h3 style="margin-top:16px; margin-bottom:8px; font-size:1.1rem;">Highlights</h3>
+        <ul style="margin:0; padding-left:18px; color:var(--muted);">
+          {% for h in destination.highlights %}
+            <li>{{ h }}</li>
+          {% endfor %}
+        </ul>
+      </div>
+      <div class="hero-media">
+        <img src="{{ destination.display_image }}" alt="{{ destination.name }}" />
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container">
+    <div class="section-head">
+      <div>
+        <h2>Available Packages in {{ destination.name }}</h2>
+        <p>Select a package to customize dates and reserve seats.</p>
+      </div>
+    </div>
+    <div class="grid-3">
+      {% for pkg in packages %}
+      <article class="card">
+        <div class="card-body">
+          <div class="meta"><span>{{ pkg.duration_label }}</span><span>·</span><span>{{ pkg.availability }} seats left</span></div>
+          <h3 class="card-title">{{ pkg.title }}</h3>
+          <p style="color:var(--muted); font-size:0.92rem;">{{ pkg.description }}</p>
+          <ul style="padding-left:18px; color:var(--muted); font-size:0.88rem; margin:4px 0 0;">
+            {% for inc in pkg.inclusions %}
+              <li>{{ inc }}</li>
+            {% endfor %}
+          </ul>
+          <div class="card-footer">
+            <span class="mono" style="font-weight:600;">${{ "{:,.0f}".format(pkg.price) }} / person</span>
+            <a href="{{ url_for('page_booking', package_id=pkg.package_id) }}" class="btn btn-primary">Book Now</a>
+          </div>
+        </div>
+      </article>
+      {% else %}
+      <p style="color:var(--muted);">No active packages are currently listed for this destination.</p>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+{% endblock %}

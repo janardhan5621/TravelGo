@@ -1,0 +1,21 @@
+/* TravelGo — Homepage & Hero Styling (Flask Edition) */
+.hero-ocean {
+  background:
+    radial-gradient(ellipse 80% 60% at 78% 40%, rgba(57, 169, 219, 0.28), transparent 62%),
+    radial-gradient(ellipse 55% 45% at 14% 18%, rgba(255, 159, 67, 0.14), transparent 58%),
+    linear-gradient(135deg, #0d2236 0%, #123B5D 52%, #172B3A 100%);
+  position: relative;
+  overflow: hidden;
+}
+
+.hero-ocean .btn-primary {
+  background: linear-gradient(135deg, #FF9F43, #f08421);
+  color: #172B3A;
+  border: none;
+  font-weight: 700;
+  box-shadow: 0 10px 22px -8px rgba(255, 159, 67, 0.5);
+}
+
+.hero-ocean .btn-primary:hover {
+  transform: translateY(-2px);
+}

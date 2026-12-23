@@ -1,0 +1,8 @@
+{
+  "name": "TravelGo — Cloud-Based Travel Booking System",
+  "description": "Cloud-based travel booking platform with destination discovery, package search and filtering, live booking price calculation, booking history, admin management console, local JSON persistence, and AWS DynamoDB/SNS/IAM/EC2 integration.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}

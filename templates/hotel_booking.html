@@ -1,0 +1,129 @@
+{% extends "base.html" %}
+{% block title %}Book {{ hotel.name }} — TravelGo{% endblock %}
+{% block content %}
+<section class="section" style="border-top:none;">
+  <div class="container">
+    <div class="section-head">
+      <div>
+        <div class="meta" style="margin-bottom:6px;">
+          <span>{{ hotel.city }}, {{ hotel.country }}</span>
+          <span>·</span>
+          <span>{{ hotel.stars }}-star hotel</span>
+          <span>·</span>
+          <span class="mono">{{ hotel.rating }} / 5.0</span>
+        </div>
+        <h1>{{ hotel.name }}</h1>
+        <p>{{ hotel.description }}</p>
+      </div>
+      <a href="{{ url_for('page_hotels') }}" class="btn btn-outline">Back to Hotels</a>
+    </div>
+
+    <div class="seat-layout-grid">
+      <div>
+        <div style="border-radius:12px; overflow:hidden; border:1px solid var(--border); margin-bottom:22px; aspect-ratio:16/9;">
+          <img src="{{ hotel.display_image }}" alt="{{ hotel.name }}" style="width:100%; height:100%; object-fit:cover;" />
+        </div>
+        <h2 style="font-size:1.3rem; margin-bottom:10px;">Included Amenities</h2>
+        <p style="color:var(--muted); margin-top:0;">{{ hotel.amenities|join(' · ') }}</p>
+
+        <h2 style="font-size:1.3rem; margin:24px 0 10px;">Available Room Types</h2>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Room Category</th>
+                <th>Capacity</th>
+                <th>Nightly Rate</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for r in hotel.room_types %}
+              <tr>
+                <td><strong>{{ r.name }}</strong></td>
+                <td class="mono">Up to {{ r.capacity }} guests</td>
+                <td class="mono">${{ "{:,.2f}".format(r.price) }} / night</td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <aside class="summary-panel">
+        <h2 style="font-size:1.3rem; margin-bottom:14px;">Reserve Your Stay</h2>
+        <div id="hotel-booking-notice" class="notice hidden"></div>
+
+        {% if current_user %}
+        <form id="hotel-booking-form" class="form-stack" data-hotel-id="{{ hotel.hotel_id }}" data-default-rate="{{ hotel.price_per_night }}">
+          <div class="field">
+            <label for="room-type">Room type</label>
+            <select id="room-type" name="room_type" required>
+              {% for r in hotel.room_types %}
+                <option value="{{ r.name }}" data-price="{{ r.price }}">{{ r.name }} — ${{ "{:,.0f}".format(r.price) }}/night</option>
+              {% endfor %}
+            </select>
+          </div>
+          <div class="grid-2" style="gap:12px;">
+            <div class="field">
+              <label for="check-in">Check-in</label>
+              <input id="check-in" name="check_in" type="date" required />
+            </div>
+            <div class="field">
+              <label for="check-out">Check-out</label>
+              <input id="check-out" name="check_out" type="date" required />
+            </div>
+          </div>
+          <div class="grid-2" style="gap:12px;">
+            <div class="field">
+              <label for="rooms">Rooms ({{ hotel.available_rooms }} left)</label>
+              <input id="rooms" name="rooms" type="number" min="1" max="{{ hotel.available_rooms }}" value="1" required />
+            </div>
+            <div class="field">
+              <label for="guests">Guests</label>
+              <input id="guests" name="guests" type="number" min="1" max="20" value="2" required />
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="hotel-coupon-input">Discount coupon (optional)</label>
+            <div class="coupon-row">
+              <input id="hotel-coupon-input" type="text" placeholder="OCEAN15 or WELCOME100" />
+              <button type="button" id="apply-hotel-coupon" class="btn btn-outline">Apply</button>
+            </div>
+          </div>
+
+          <div style="margin:6px 0;">
+            <div class="summary-line"><span style="color:var(--subtle);">Nights</span><span id="hotel-nights-count" class="mono">0</span></div>
+            <div class="summary-line"><span style="color:var(--subtle);">Rate per night</span><span id="hotel-nightly-rate" class="mono">${{ "{:,.2f}".format(hotel.price_per_night) }}</span></div>
+            <div class="summary-line"><span style="color:var(--subtle);">Subtotal</span><span id="hotel-subtotal" class="mono">$0</span></div>
+            <div id="hotel-discount-row" class="summary-line hidden"><span style="color:#5eead4;">Coupon discount</span><span id="hotel-discount" class="mono" style="color:#5eead4;">-$0</span></div>
+            <div class="summary-line total-line"><span>Total due</span><span id="hotel-total" class="mono">$0</span></div>
+          </div>
+
+          <div class="field">
+            <label for="guest-name">Lead guest name</label>
+            <input id="guest-name" name="traveller_name" type="text" value="{{ current_user.name }}" required />
+          </div>
+          <div class="field">
+            <label for="guest-email">Email</label>
+            <input id="guest-email" name="traveller_email" type="email" value="{{ current_user.email }}" required />
+          </div>
+          <div class="field">
+            <label for="guest-phone">Phone</label>
+            <input id="guest-phone" name="traveller_phone" type="tel" value="{{ current_user.phone }}" />
+          </div>
+          <div class="field">
+            <label for="hotel-requests">Special requests</label>
+            <textarea id="hotel-requests" name="special_requests" rows="2" placeholder="Late check-in, high floor, quiet room..."></textarea>
+          </div>
+          <button type="submit" class="btn btn-sunset">Confirm Hotel Booking</button>
+        </form>
+        {% else %}
+        <p style="color:var(--muted); margin-bottom:16px;">Sign in to reserve your room and access instant booking confirmation.</p>
+        <a href="{{ url_for('page_login') }}" class="btn btn-primary" style="width:100%;">Sign In to Continue</a>
+        {% endif %}
+      </aside>
+    </div>
+  </div>
+</section>
+{% endblock %}

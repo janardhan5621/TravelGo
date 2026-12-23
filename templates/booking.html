@@ -1,0 +1,70 @@
+{% extends "base.html" %}
+{% block title %}Book {{ pkg.title }} — TravelGo{% endblock %}
+{% block content %}
+<section class="section" style="border-top:none;">
+  <div class="container">
+    <div class="hero-grid" style="align-items:start;">
+      <div class="card">
+        {% if destination %}
+        <div class="card-media"><img src="{{ destination.display_image }}" alt="{{ destination.name }}" /></div>
+        {% endif %}
+        <div class="card-body">
+          <div class="meta"><span>{{ destination.name if destination else '' }}</span><span>·</span><span>{{ pkg.duration_label }}</span><span>·</span><span>{{ pkg.availability }} seats left</span></div>
+          <h1 style="font-size:1.75rem; margin:4px 0;">{{ pkg.title }}</h1>
+          <p style="color:var(--muted); margin:0;">{{ pkg.description }}</p>
+          <h3 style="font-size:1rem; margin:12px 0 4px;">Included in package</h3>
+          <ul style="margin:0; padding-left:18px; color:var(--muted); font-size:0.92rem;">
+            {% for inc in pkg.inclusions %}<li>{{ inc }}</li>{% endfor %}
+          </ul>
+          <div class="card-footer">
+            <span style="color:var(--subtle);">Per traveller</span>
+            <span class="mono" style="font-size:1.2rem; font-weight:700;">${{ "{:,.2f}".format(pkg.price) }}</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="card" style="padding:24px;">
+        <h2 style="font-size:1.5rem; margin-bottom:6px;">Reserve this trip</h2>
+        <p style="color:var(--muted); margin-top:0; font-size:0.92rem;">Total price is verified securely on the server before confirmation.</p>
+        <div id="form-notice" class="notice hidden"></div>
+        {% if not current_user %}
+          <div class="notice">Please <a href="{{ url_for('page_login') }}" style="color:var(--accent); font-weight:600;">sign in</a> or <a href="{{ url_for('page_register') }}" style="color:var(--accent); font-weight:600;">create an account</a> to complete your reservation.</div>
+        {% endif %}
+        <form id="booking-form" class="form-stack" data-package-id="{{ pkg.package_id }}" data-unit-price="{{ pkg.price }}">
+          <div class="field">
+            <label for="bk-name">Lead traveller name</label>
+            <input id="bk-name" name="traveller_name" type="text" required value="{{ current_user.name if current_user else '' }}" />
+          </div>
+          <div class="field">
+            <label for="bk-email">Email for confirmation</label>
+            <input id="bk-email" name="traveller_email" type="email" required value="{{ current_user.email if current_user else '' }}" />
+          </div>
+          <div class="field">
+            <label for="bk-phone">Phone number</label>
+            <input id="bk-phone" name="traveller_phone" type="tel" value="{{ current_user.phone if current_user else '' }}" />
+          </div>
+          <div class="grid-2" style="gap:12px;">
+            <div class="field">
+              <label for="bk-date">Departure date</label>
+              <input id="bk-date" name="travel_date" type="date" required value="{{ pkg.start_date }}" />
+            </div>
+            <div class="field">
+              <label for="bk-count">Travellers</label>
+              <input id="bk-count" name="number_of_travellers" type="number" min="1" max="{{ pkg.availability }}" value="2" required />
+            </div>
+          </div>
+          <div class="field">
+            <label for="bk-req">Special requests (optional)</label>
+            <textarea id="bk-req" name="special_requests" rows="2"></textarea>
+          </div>
+          <div style="display:flex; justify-content:space-between; align-items:center; padding:12px 0; border-top:1px solid var(--border);">
+            <span style="color:var(--muted); font-weight:600;">Estimated total</span>
+            <strong id="booking-total" class="mono" style="font-size:1.35rem;">${{ "{:,.2f}".format(pkg.price * 2) }}</strong>
+          </div>
+          <button type="submit" class="btn btn-primary" {% if not current_user or pkg.availability < 1 %}disabled{% endif %}>Confirm Booking</button>
+        </form>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

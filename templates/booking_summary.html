@@ -1,0 +1,140 @@
+{% extends "base.html" %}
+{% block title %}Booking Summary {{ booking.booking_id }} — TravelGo{% endblock %}
+{% block content %}
+<section class="section" style="border-top:none;">
+  <div class="container">
+    <div id="summary-notice" class="notice hidden"></div>
+
+    <div class="receipt-card">
+      <div class="receipt-header">
+        <div>
+          <div class="meta" style="margin-bottom:6px;">
+            <span>{{ booking.booking_type|title }} Booking</span>
+            <span>·</span>
+            <span class="mono">{{ booking.booking_id }}</span>
+          </div>
+          <h1 style="margin-bottom:4px;">{{ booking.package_title }}</h1>
+          <p style="margin:0; color:var(--muted);">Booked on <span class="mono">{{ booking.created_at }}</span></p>
+        </div>
+        <div style="text-align:right;">
+          <div class="status-text {{ 'status-cancelled' if booking.booking_status == 'Cancelled' else ('status-pending' if booking.booking_status == 'Pending' else 'status-confirmed') }}">
+            {{ booking.booking_status }}
+          </div>
+          <div class="mono" style="font-size:1.5rem; font-weight:700; margin-top:4px;">${{ "{:,.2f}".format(booking.total_price) }}</div>
+        </div>
+      </div>
+
+      <div class="receipt-grid">
+        <div class="receipt-item">
+          <label>Lead Traveller / Guest</label>
+          <div>{{ booking.traveller_name }}</div>
+        </div>
+        <div class="receipt-item">
+          <label>Contact Email</label>
+          <div>{{ booking.traveller_email }}</div>
+        </div>
+        {% if booking.booking_type in ['bus', 'train', 'flight'] %}
+          <div class="receipt-item">
+            <label>Route</label>
+            <div>{{ booking.route_label }}</div>
+          </div>
+          <div class="receipt-item">
+            <label>Departure Date &amp; Time</label>
+            <div class="mono">{{ booking.travel_date }} · {{ booking.departure_time }} – {{ booking.arrival_time }}</div>
+          </div>
+          <div class="receipt-item">
+            <label>Selected Seats</label>
+            <div class="mono">{{ booking.selected_seats|join(', ') }}</div>
+          </div>
+          <div class="receipt-item">
+            <label>Service &amp; Class</label>
+            <div>{{ booking.service_code }} · {{ booking.travel_class }}</div>
+          </div>
+        {% elif booking.booking_type == 'hotel' %}
+          <div class="receipt-item">
+            <label>Hotel Location</label>
+            <div>{{ booking.hotel_city }}</div>
+          </div>
+          <div class="receipt-item">
+            <label>Stay Dates</label>
+            <div class="mono">{{ booking.check_in }} → {{ booking.check_out }} ({{ booking.nights }} nights)</div>
+          </div>
+          <div class="receipt-item">
+            <label>Room Selection</label>
+            <div>{{ booking.room_type }} × {{ booking.rooms }} room(s)</div>
+          </div>
+          <div class="receipt-item">
+            <label>Guests</label>
+            <div class="mono">{{ booking.number_of_travellers }} guest(s)</div>
+          </div>
+        {% else %}
+          <div class="receipt-item">
+            <label>Destination</label>
+            <div>{{ booking.destination_name }}</div>
+          </div>
+          <div class="receipt-item">
+            <label>Travel Date</label>
+            <div class="mono">{{ booking.travel_date }}</div>
+          </div>
+          <div class="receipt-item">
+            <label>Travellers</label>
+            <div class="mono">{{ booking.number_of_travellers }}</div>
+          </div>
+        {% endif %}
+        {% if booking.special_requests %}
+          <div class="receipt-item" style="grid-column:1 / -1;">
+            <label>Special Requests</label>
+            <div>{{ booking.special_requests }}</div>
+          </div>
+        {% endif %}
+      </div>
+
+      <div style="border-top:1px solid #1e3250; padding-top:16px;">
+        <div class="summary-line">
+          <span style="color:var(--subtle);">Subtotal</span>
+          <span class="mono">${{ "{:,.2f}".format(booking.subtotal or booking.total_price) }}</span>
+        </div>
+        {% if booking.discount_amount and booking.discount_amount > 0 %}
+        <div class="summary-line">
+          <span style="color:#5eead4;">Discount ({{ booking.coupon_code }})</span>
+          <span class="mono" style="color:#5eead4;">-${{ "{:,.2f}".format(booking.discount_amount) }}</span>
+        </div>
+        {% endif %}
+        <div class="summary-line total-line">
+          <span>Total Amount</span>
+          <span class="mono">${{ "{:,.2f}".format(booking.total_price) }}</span>
+        </div>
+      </div>
+
+      {% if notifications %}
+      <div style="margin-top:24px; padding-top:18px; border-top:1px solid #1e3250;">
+        <h3 style="font-size:1rem; margin-bottom:8px;">Notification History</h3>
+        {% for n in notifications %}
+          <p style="margin:6px 0; font-size:0.86rem; color:var(--muted);">
+            <span class="mono">{{ n.created_at }}</span> · {{ n.subject }} ({{ n.channel }})
+          </p>
+        {% endfor %}
+      </div>
+      {% endif %}
+
+      <div class="no-print" style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px; margin-top:28px; padding-top:20px; border-top:1px solid #1e3250;">
+        <div style="display:flex; gap:10px; flex-wrap:wrap;">
+          <a href="{{ url_for('page_my_bookings') }}" class="btn btn-outline">My Bookings</a>
+          <button type="button" id="print-summary-btn" class="btn btn-primary">Print / Save PDF</button>
+        </div>
+
+        {% if booking.booking_status != 'Cancelled' %}
+          <div>
+            <button type="button" class="btn btn-outline" data-cancel-prompt="{{ booking.booking_id }}">Cancel Booking</button>
+            <span class="inline-confirm hidden" data-confirm-wrap="{{ booking.booking_id }}">
+              <span style="font-size:0.85rem; color:#fda4af;">Release seats/rooms?</span>
+              <button type="button" class="btn btn-danger" data-cancel-confirm="{{ booking.booking_id }}">Confirm Cancel</button>
+              <button type="button" class="btn btn-outline" data-cancel-abort="{{ booking.booking_id }}">Keep</button>
+            </span>
+          </div>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

@@ -1,0 +1,110 @@
+{% extends "base.html" %}
+{% block title %}Search {{ mode|title }}s — TravelGo{% endblock %}
+{% block content %}
+<section class="section" style="border-top:none;">
+  <div class="container">
+    <div class="section-head">
+      <div>
+        <h1>Search {{ mode|title }}s</h1>
+        <p>Compare departures, pick your exact seats, and confirm your booking instantly.</p>
+      </div>
+      <a href="{{ url_for('page_hotels') }}" class="btn btn-outline">Browse Hotels</a>
+    </div>
+
+    <div class="mode-tabs" role="tablist" aria-label="Transport modes">
+      <a href="{{ url_for('page_flights') }}" class="mode-tab {{ 'is-active' if mode == 'flight' else '' }}" role="tab" aria-selected="{{ 'true' if mode == 'flight' else 'false' }}">Flights</a>
+      <a href="{{ url_for('page_trains') }}" class="mode-tab {{ 'is-active' if mode == 'train' else '' }}" role="tab" aria-selected="{{ 'true' if mode == 'train' else 'false' }}">Trains</a>
+      <a href="{{ url_for('page_buses') }}" class="mode-tab {{ 'is-active' if mode == 'bus' else '' }}" role="tab" aria-selected="{{ 'true' if mode == 'bus' else 'false' }}">Buses</a>
+      <a href="{{ url_for('page_hotels') }}" class="mode-tab">Hotels</a>
+    </div>
+
+    <form class="transport-filter-bar" method="get" action="{{ url_for('page_search') }}">
+      <input type="hidden" name="mode" value="{{ mode }}" />
+      <div class="field">
+        <label for="origin">From</label>
+        <input id="origin" name="origin" type="text" value="{{ filters.get('origin', '') }}" placeholder="Origin city or operator" />
+      </div>
+      <div class="field">
+        <label for="destination">To</label>
+        <input id="destination" name="destination" type="text" value="{{ filters.get('destination', '') }}" placeholder="Destination city" />
+      </div>
+      <div class="field">
+        <label for="travel_class">Class</label>
+        <input id="travel_class" name="travel_class" type="text" value="{{ filters.get('travel_class', '') }}" placeholder="Economy, AC, First..." />
+      </div>
+      <div class="field">
+        <label for="max_price">Max price (USD)</label>
+        <input id="max_price" name="max_price" type="number" min="10" value="{{ filters.get('max_price', '') }}" placeholder="400" />
+      </div>
+      <div class="field">
+        <label for="sort">Sort by</label>
+        <select id="sort" name="sort">
+          <option value="price_asc" {{ 'selected' if filters.get('sort', 'price_asc') == 'price_asc' else '' }}>Price: Low to High</option>
+          <option value="price_desc" {{ 'selected' if filters.get('sort') == 'price_desc' else '' }}>Price: High to Low</option>
+          <option value="departure_asc" {{ 'selected' if filters.get('sort') == 'departure_asc' else '' }}>Earliest Departure</option>
+          <option value="duration_asc" {{ 'selected' if filters.get('sort') == 'duration_asc' else '' }}>Shortest Duration</option>
+          <option value="rating_desc" {{ 'selected' if filters.get('sort') == 'rating_desc' else '' }}>Top Rated</option>
+        </select>
+      </div>
+      <div style="display:flex; gap:8px;">
+        <button type="submit" class="btn btn-sunset">Filter</button>
+        <a href="{{ url_for('page_search', mode=mode) }}" class="btn btn-outline">Reset</a>
+      </div>
+    </form>
+
+    <div class="results-stack">
+      {% for item in listings %}
+      <article class="transport-row">
+        <div>
+          <div class="meta">
+            <span>{{ item.mode|title }}</span>
+            <span>·</span>
+            <span class="mono">{{ item.service_code }}</span>
+            <span>·</span>
+            <span>{{ item.travel_class }}</span>
+          </div>
+          <h3 style="margin:6px 0 4px; font-size:1.18rem;">{{ item.provider }}</h3>
+          <div class="meta">
+            <span>{{ item.amenities|join(' · ') }}</span>
+          </div>
+        </div>
+
+        <div class="route-times">
+          <div class="time-block">
+            <strong>{{ item.departure_time }}</strong>
+            <span>{{ item.origin }}</span>
+          </div>
+          <div class="route-line">
+            <small>{{ item.duration_label }}</small>
+            <div class="route-line-bar"></div>
+          </div>
+          <div class="time-block" style="text-align:right;">
+            <strong>{{ item.arrival_time }}</strong>
+            <span>{{ item.destination }}</span>
+          </div>
+        </div>
+
+        <div class="price-col">
+          <span class="amount">${{ "{:,.0f}".format(item.price) }}</span>
+          <small class="mono">{{ item.available_seats }} of {{ item.total_seats }} seats open</small>
+        </div>
+
+        <div>
+          {% if item.available_seats > 0 %}
+            <a href="{{ url_for('page_seat_selection', listing_id=item.listing_id) }}" class="btn btn-primary">Select Seats</a>
+          {% else %}
+            <button type="button" class="btn btn-outline" disabled>Sold Out</button>
+          {% endif %}
+        </div>
+      </article>
+      {% else %}
+      <div class="summary-panel" style="text-align:center; padding:42px 24px;">
+        <h3>No {{ mode }} services match those filters</h3>
+        <p style="color:var(--muted); margin-bottom:18px;">Try broadening your origin, destination, or maximum fare.</p>
+        <a href="{{ url_for('page_search', mode=mode) }}" class="btn btn-primary">Show All {{ mode|title }}s</a>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+{% endblock %}

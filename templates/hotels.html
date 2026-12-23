@@ -1,0 +1,145 @@
+{% extends "base.html" %}
+{% block title %}Hotels & Stays — TravelGo{% endblock %}
+{% block content %}
+<section class="section" style="border-top:none;">
+  <div class="container">
+    <div class="section-head">
+      <div>
+        <h1>Hotels &amp; Stays</h1>
+        <p>Filter by city, nightly rate, star rating, room type, and included amenities.</p>
+      </div>
+      <div class="meta">
+        <span class="mono">{{ hotels|length }} propert{{ 'y' if hotels|length == 1 else 'ies' }} found</span>
+      </div>
+    </div>
+
+    <div class="hotels-layout">
+      <aside class="filter-sidebar" aria-label="Hotel filters">
+        <h2>Filter Hotels</h2>
+        <form method="get" action="{{ url_for('page_hotels') }}" id="hotel-filter-form">
+          <div class="filter-group">
+            <div class="field">
+              <label for="hotel-q">Search hotel or city</label>
+              <input id="hotel-q" name="q" type="text" value="{{ filters.get('q', '') }}" placeholder="Ryokan, suite, Kyoto..." />
+            </div>
+          </div>
+
+          <div class="filter-group">
+            <div class="field">
+              <label for="hotel-city">City</label>
+              <select id="hotel-city" name="city">
+                <option value="all">All cities</option>
+                {% for c in cities %}
+                  <option value="{{ c }}" {{ 'selected' if filters.get('city', '').lower() == c.lower() else '' }}>{{ c }}</option>
+                {% endfor %}
+              </select>
+            </div>
+          </div>
+
+          <div class="filter-group">
+            <div class="range-readout">
+              <label for="hotel-max-price-range">Max price per night</label>
+              <strong id="hotel-max-price-value" class="mono">${{ filters.get('max_price', '500') or '500' }}</strong>
+            </div>
+            <input id="hotel-max-price-range" name="max_price" type="range" min="80" max="500" step="10" value="{{ filters.get('max_price', '500') or '500' }}" />
+          </div>
+
+          <div class="filter-group">
+            <div class="field">
+              <label for="hotel-stars">Minimum stars</label>
+              <select id="hotel-stars" name="min_stars">
+                <option value="">Any rating</option>
+                <option value="3" {{ 'selected' if filters.get('min_stars') == '3' else '' }}>3 stars &amp; up</option>
+                <option value="4" {{ 'selected' if filters.get('min_stars') == '4' else '' }}>4 stars &amp; up</option>
+                <option value="5" {{ 'selected' if filters.get('min_stars') == '5' else '' }}>5 stars only</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="filter-group">
+            <div class="field">
+              <label for="hotel-room-type">Room type</label>
+              <select id="hotel-room-type" name="room_type">
+                <option value="all">All room types</option>
+                {% for rt in room_types %}
+                  <option value="{{ rt }}" {{ 'selected' if filters.get('room_type', '').lower() == rt.lower() else '' }}>{{ rt }}</option>
+                {% endfor %}
+              </select>
+            </div>
+          </div>
+
+          <div class="filter-group">
+            <div class="field">
+              <label for="hotel-sort">Sort results</label>
+              <select id="hotel-sort" name="sort">
+                <option value="rating_desc" {{ 'selected' if filters.get('sort', 'rating_desc') == 'rating_desc' else '' }}>Guest Rating: High to Low</option>
+                <option value="price_asc" {{ 'selected' if filters.get('sort') == 'price_asc' else '' }}>Price: Low to High</option>
+                <option value="price_desc" {{ 'selected' if filters.get('sort') == 'price_desc' else '' }}>Price: High to Low</option>
+                <option value="stars_desc" {{ 'selected' if filters.get('sort') == 'stars_desc' else '' }}>Star Rating</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="filter-group">
+            <span style="display:block; font-size:0.78rem; font-weight:600; color:var(--subtle); margin-bottom:6px;">Amenities</span>
+            <div class="checkbox-list">
+              {% for am in all_amenities %}
+              <label class="checkbox-row">
+                <input type="checkbox" name="amenities" value="{{ am }}" {{ 'checked' if am in selected_amenities else '' }} />
+                <span>{{ am }}</span>
+              </label>
+              {% endfor %}
+            </div>
+          </div>
+
+          <div style="display:flex; gap:8px; margin-top:18px;">
+            <button type="submit" class="btn btn-sunset" style="flex:1;">Apply Filters</button>
+            <a href="{{ url_for('page_hotels') }}" class="btn btn-outline">Clear</a>
+          </div>
+        </form>
+      </aside>
+
+      <div class="hotel-list">
+        {% for h in hotels %}
+        <article class="hotel-card">
+          <div class="hotel-card-media">
+            <img src="{{ h.display_image }}" alt="{{ h.name }}" />
+          </div>
+          <div class="hotel-card-body">
+            <div class="meta">
+              <span>{{ h.city }}, {{ h.country }}</span>
+              <span>·</span>
+              <span>{{ h.stars }}-star hotel</span>
+              <span>·</span>
+              <span class="mono">{{ h.rating }} / 5.0</span>
+            </div>
+            <h3 style="font-size:1.3rem; margin:0;">{{ h.name }}</h3>
+            <p style="margin:0; color:var(--muted); font-size:0.93rem;">{{ h.description }}</p>
+            <div class="meta" style="margin-top:4px;">
+              <span>{{ h.amenities|join(' · ') }}</span>
+            </div>
+            <div class="hotel-card-footer">
+              <div>
+                <span class="mono" style="font-size:1.35rem; font-weight:700;">${{ "{:,.0f}".format(h.price_per_night) }}</span>
+                <span style="color:var(--subtle); font-size:0.84rem;">/ night · {{ h.available_rooms }} rooms left</span>
+              </div>
+              {% if h.available_rooms > 0 %}
+                <a href="{{ url_for('page_book_hotel', hotel_id=h.hotel_id) }}" class="btn btn-primary">Choose Room</a>
+              {% else %}
+                <button type="button" class="btn btn-outline" disabled>Full</button>
+              {% endif %}
+            </div>
+          </div>
+        </article>
+        {% else %}
+        <div class="summary-panel" style="text-align:center; padding:42px 24px;">
+          <h3>No hotels match your filter selection</h3>
+          <p style="color:var(--muted); margin-bottom:18px;">Try relaxing the maximum nightly rate or removing an amenity checkbox.</p>
+          <a href="{{ url_for('page_hotels') }}" class="btn btn-primary">Reset Hotel Filters</a>
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

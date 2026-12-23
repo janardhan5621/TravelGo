@@ -1,0 +1,134 @@
+{% extends "base.html" %}
+{% block title %}Select Seats — {{ listing.provider }} | TravelGo{% endblock %}
+{% block content %}
+<section class="section" style="border-top:none;">
+  <div class="container">
+    <div class="section-head">
+      <div>
+        <div class="meta" style="margin-bottom:6px;">
+          <span>{{ listing.mode|title }}</span>
+          <span>·</span>
+          <span class="mono">{{ listing.service_code }}</span>
+          <span>·</span>
+          <span>{{ listing.travel_class }}</span>
+        </div>
+        <h1>Select Your Seats</h1>
+        <p>{{ listing.provider }} · {{ listing.origin }} to {{ listing.destination }} ({{ listing.departure_time }} – {{ listing.arrival_time }}, {{ listing.duration_label }})</p>
+      </div>
+      <a href="{{ url_for('page_search', mode=listing.mode) }}" class="btn btn-outline">Back to Results</a>
+    </div>
+
+    <div id="seat-selection-root" class="seat-layout-grid" data-listing-id="{{ listing.listing_id }}" data-unit-price="{{ listing.price }}">
+      <div class="cabin-panel">
+        <div class="cabin-nose">
+          {% if listing.mode == 'flight' %}
+            Front of Aircraft Cabin — Cockpit Direction ↑
+          {% elif listing.mode == 'train' %}
+            Front of Coach — Locomotive Direction ↑
+          {% else %}
+            Front of Bus — Driver &amp; Boarding Door ↑
+          {% endif %}
+        </div>
+
+        <div class="seat-legend" aria-label="Seat legend">
+          <span class="legend-item"><span class="legend-swatch swatch-available"></span>Available</span>
+          <span class="legend-item"><span class="legend-swatch swatch-selected"></span>Selected</span>
+          <span class="legend-item"><span class="legend-swatch swatch-booked"></span>Booked</span>
+        </div>
+
+        <div class="seat-matrix" role="group" aria-label="Seat map">
+          {% for r in range(1, (layout.rows or 8) + 1) %}
+          <div class="seat-row">
+            <span class="row-label">{{ r }}</span>
+            {% for col in layout.columns %}
+              {% set seat_code = r|string ~ col %}
+              {% set is_taken = seat_code in listing.booked_seats %}
+              <button
+                type="button"
+                class="seat-btn"
+                data-seat="{{ seat_code }}"
+                aria-label="Seat {{ seat_code }}{{ ' (booked)' if is_taken else '' }}"
+                aria-pressed="false"
+                {{ 'disabled' if is_taken else '' }}
+              >{{ seat_code }}</button>
+              {% if loop.index0 == layout.aisle_after %}
+                <span class="aisle-gap" aria-hidden="true"></span>
+              {% endif %}
+            {% endfor %}
+          </div>
+          {% endfor %}
+        </div>
+      </div>
+
+      <aside class="summary-panel">
+        <h2 style="font-size:1.3rem; margin-bottom:14px;">Booking Summary</h2>
+        <div id="seat-notice" class="notice hidden"></div>
+
+        <div class="summary-line">
+          <span style="color:var(--subtle);">Selected seats</span>
+          <strong id="selected-seats-list" class="mono">None selected</strong>
+        </div>
+        <div class="summary-line">
+          <span style="color:var(--subtle);">Passengers</span>
+          <span id="selected-seat-count" class="mono">0</span>
+        </div>
+        <div class="summary-line">
+          <span style="color:var(--subtle);">Fare per seat</span>
+          <span class="mono">${{ "{:,.2f}".format(listing.price) }}</span>
+        </div>
+        <div class="summary-line">
+          <span style="color:var(--subtle);">Subtotal</span>
+          <span id="seat-subtotal" class="mono">$0</span>
+        </div>
+        <div id="discount-row" class="summary-line hidden">
+          <span style="color:#5eead4;">Coupon discount</span>
+          <span id="seat-discount" class="mono" style="color:#5eead4;">-$0</span>
+        </div>
+        <div class="summary-line total-line">
+          <span>Total due</span>
+          <span id="seat-total" class="mono">$0</span>
+        </div>
+
+        <div class="field" style="margin:18px 0;">
+          <label for="seat-coupon-input">Discount coupon (optional)</label>
+          <div class="coupon-row">
+            <input id="seat-coupon-input" type="text" placeholder="OCEAN15 or WELCOME100" />
+            <button type="button" id="apply-seat-coupon" class="btn btn-outline">Apply</button>
+          </div>
+        </div>
+
+        {% if current_user %}
+        <form id="seat-booking-form" class="form-stack">
+          <div class="field">
+            <label for="travel-date">Travel date</label>
+            <input id="travel-date" name="travel_date" type="date" required />
+          </div>
+          <div class="field">
+            <label for="traveller-name">Lead traveller name</label>
+            <input id="traveller-name" name="traveller_name" type="text" value="{{ current_user.name }}" required />
+          </div>
+          <div class="field">
+            <label for="traveller-email">Email for confirmation</label>
+            <input id="traveller-email" name="traveller_email" type="email" value="{{ current_user.email }}" required />
+          </div>
+          <div class="field">
+            <label for="traveller-phone">Phone number</label>
+            <input id="traveller-phone" name="traveller_phone" type="tel" value="{{ current_user.phone }}" />
+          </div>
+          <div class="field">
+            <label for="special-requests">Special requests</label>
+            <textarea id="special-requests" name="special_requests" rows="2" placeholder="Window preference, accessibility notes..."></textarea>
+          </div>
+          <button type="submit" id="confirm-seat-booking" class="btn btn-sunset" disabled>Confirm Reservation</button>
+        </form>
+        {% else %}
+        <div style="margin-top:16px; padding-top:16px; border-top:1px solid var(--border);">
+          <p style="font-size:0.9rem; color:var(--muted); margin:0 0 12px;">Sign in to lock your selected seats and receive a booking summary.</p>
+          <a href="{{ url_for('page_login') }}" class="btn btn-primary" style="width:100%;">Sign In to Continue</a>
+        </div>
+        {% endif %}
+      </aside>
+    </div>
+  </div>
+</section>
+{% endblock %}

@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+{% block title %}Travel Packages — TravelGo{% endblock %}
+{% block content %}
+<section class="section" style="border-top:none;">
+  <div class="container">
+    <div class="section-head">
+      <div>
+        <h1>Travel Packages</h1>
+        <p>Filter by destination, budget, travel date, or group size.</p>
+      </div>
+    </div>
+
+    <form id="package-filter-form" class="search-panel" style="margin-top:0; margin-bottom:28px;">
+      <div class="field">
+        <label for="pkg-q">Search</label>
+        <input id="pkg-q" name="q" type="text" value="{{ request.args.get('q', '') }}" placeholder="Destination or keyword" />
+      </div>
+      <div class="field">
+        <label for="pkg-budget">Max budget (USD)</label>
+        <input id="pkg-budget" name="max_budget" type="number" value="{{ request.args.get('max_budget', '') }}" placeholder="3000" />
+      </div>
+      <div class="field">
+        <label for="pkg-travellers">Travellers</label>
+        <input id="pkg-travellers" name="travellers" type="number" min="1" value="{{ request.args.get('travellers', '1') }}" />
+      </div>
+      <div class="field">
+        <label for="pkg-sort">Sort by</label>
+        <select id="pkg-sort" name="sort">
+          <option value="price_asc">Price: Low to High</option>
+          <option value="price_desc">Price: High to Low</option>
+          <option value="duration_asc">Duration: Shortest</option>
+          <option value="duration_desc">Duration: Longest</option>
+          <option value="title">Title (A-Z)</option>
+        </select>
+      </div>
+      <button type="submit" class="btn btn-primary">Filter</button>
+    </form>
+
+    <div id="packages-grid" class="grid-3">
+      {% for pkg in packages %}
+      <article class="card">
+        <div class="card-media"><img src="{{ pkg.destination_image }}" alt="{{ pkg.title }}" /></div>
+        <div class="card-body">
+          <div class="meta"><span>{{ pkg.destination_name }}</span><span>·</span><span>{{ pkg.duration_label }}</span><span>·</span><span>{{ pkg.availability }} seats left</span></div>
+          <h3 class="card-title">{{ pkg.title }}</h3>
+          <p style="color:var(--muted); margin:0; font-size:0.92rem;">{{ pkg.description }}</p>
+          <div class="card-footer">
+            <span class="mono" style="font-weight:600;">${{ "{:,.0f}".format(pkg.price) }} / person</span>
+            <a href="{{ url_for('page_booking', package_id=pkg.package_id) }}" class="btn btn-primary">Book Package</a>
+          </div>
+        </div>
+      </article>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+{% endblock %}

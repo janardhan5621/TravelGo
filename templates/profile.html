@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block title %}My Profile — TravelGo{% endblock %}
+{% block content %}
+<section class="section" style="border-top:none;">
+  <div class="container">
+    <div class="auth-wrap" style="max-width:520px; margin-top:24px;">
+      <h1>Traveller Profile</h1>
+      <p class="meta" style="margin-bottom:20px;"><span>{{ user.email }}</span><span>·</span><span>Role: {{ user.role|title }}</span><span>·</span><span>{{ booking_count }} booking(s)</span></p>
+      <div id="form-notice" class="notice hidden"></div>
+      <form id="profile-form" class="form-stack">
+        <div class="field">
+          <label for="prof-name">Full name</label>
+          <input id="prof-name" name="name" type="text" required value="{{ user.name }}" />
+        </div>
+        <div class="field">
+          <label for="prof-phone">Phone number</label>
+          <input id="prof-phone" name="phone" type="tel" value="{{ user.phone }}" />
+        </div>
+        <button type="submit" class="btn btn-primary">Save Changes</button>
+      </form>
+    </div>
+  </div>
+</section>
+{% endblock %}

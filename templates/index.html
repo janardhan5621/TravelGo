@@ -1,0 +1,110 @@
+{% extends "base.html" %}
+{% block title %}TravelGo — Curated Journeys & Cloud Booking{% endblock %}
+{% block content %}
+<section class="hero hero-ocean">
+  <div class="container">
+    <div class="hero-grid">
+      <div class="hero-copy">
+        <h1>Explore the world in depth, booked in moments.</h1>
+        <p>Explore curated destinations, transparent travel packages, and instant booking confirmations powered by Flask, Amazon DynamoDB, and Amazon SNS.</p>
+        <div style="display:flex; gap:12px; flex-wrap:wrap;">
+          <a href="{{ url_for('page_packages') }}" class="btn btn-primary">Explore Now</a>
+          <a href="{{ url_for('page_destinations') }}" class="btn btn-outline" style="color:#f8fafc; border-color:rgba(186,230,253,0.4);">View Destinations</a>
+        </div>
+      </div>
+      <div class="globe-stage" aria-label="Rotating 3D globe with orbiting flight route">
+        <div class="globe-3d"></div>
+        <div class="globe-orbit">
+          <span class="globe-plane" aria-hidden="true">&#9992;</span>
+        </div>
+      </div>
+    </div>
+
+    <form id="home-unified-search" class="search-panel" style="grid-template-columns: 0.9fr 1.4fr 1fr 0.85fr auto;">
+      <div class="field">
+        <label for="home-mode">Travel mode</label>
+        <select id="home-mode" name="mode">
+          <option value="flight">Flights</option>
+          <option value="train">Trains</option>
+          <option value="bus">Buses</option>
+          <option value="hotels">Hotels</option>
+          <option value="packages">Packages</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="home-q">Destination or city</label>
+        <input id="home-q" name="q" type="text" placeholder="Santorini, Kyoto, Interlaken..." />
+      </div>
+      <div class="field">
+        <label for="home-date">Travel date</label>
+        <input id="home-date" name="date" type="date" />
+      </div>
+      <div class="field">
+        <label for="home-budget">Max price (USD)</label>
+        <input id="home-budget" name="max_budget" type="number" min="10" placeholder="500" />
+      </div>
+      <button type="submit" class="btn btn-sunset">Search</button>
+    </form>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container">
+    <div class="section-head">
+      <div>
+        <h2>Popular Destinations</h2>
+        <p>Handpicked regions ready for effortless planning.</p>
+      </div>
+      <a href="{{ url_for('page_destinations') }}" class="btn btn-outline">View All</a>
+    </div>
+    <div class="grid-3">
+      {% for dest in destinations[:6] %}
+      <article class="card">
+        <div class="card-media">
+          <img src="{{ dest.display_image }}" alt="{{ dest.name }}" />
+        </div>
+        <div class="card-body">
+          <div class="meta"><span>{{ dest.country }}</span><span>·</span><span>{{ dest.best_season }}</span></div>
+          <h3 class="card-title">{{ dest.name }}</h3>
+          <p style="color:var(--muted); margin:0; font-size:0.92rem;">{{ dest.description[:110] }}...</p>
+          <div class="card-footer">
+            <span class="mono" style="font-weight:600;">From ${{ "{:,.0f}".format(dest.estimated_budget) }}</span>
+            <a href="{{ url_for('page_destination_details', destination_id=dest.destination_id) }}" class="btn btn-outline">Details</a>
+          </div>
+        </div>
+      </article>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container">
+    <div class="section-head">
+      <div>
+        <h2>Featured Travel Packages</h2>
+        <p>Fixed per-person pricing with live availability tracking.</p>
+      </div>
+      <a href="{{ url_for('page_packages') }}" class="btn btn-outline">All Packages</a>
+    </div>
+    <div class="grid-3">
+      {% for pkg in packages[:3] %}
+      <article class="card">
+        <div class="card-media">
+          <img src="{{ pkg.destination_image }}" alt="{{ pkg.title }}" />
+        </div>
+        <div class="card-body">
+          <div class="meta"><span>{{ pkg.destination_name }}</span><span>·</span><span>{{ pkg.duration_label }}</span></div>
+          <h3 class="card-title">{{ pkg.title }}</h3>
+          <p style="color:var(--muted); margin:0; font-size:0.92rem;">{{ pkg.description }}</p>
+          <div class="card-footer">
+            <span class="mono" style="font-weight:600;">${{ "{:,.0f}".format(pkg.price) }} / person</span>
+            <a href="{{ url_for('page_booking', package_id=pkg.package_id) }}" class="btn btn-primary">Book</a>
+          </div>
+        </div>
+      </article>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+{% endblock %}

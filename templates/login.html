@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block title %}Sign In — TravelGo{% endblock %}
+{% block content %}
+<section class="tg-auth-scene">
+  <div class="tg-auth-glass">
+    <h1>Sign in to TravelGo</h1>
+    <p style="color:#A5E8F5; margin-bottom:20px; font-size:0.92rem;">Manage bookings, view receipts, and save traveller details.</p>
+    <div id="form-notice" class="notice hidden"></div>
+    <form id="login-form" class="form-stack">
+      <div class="field">
+        <label for="login-email">Email address</label>
+        <input id="login-email" name="email" type="email" required placeholder="you@example.com" />
+      </div>
+      <div class="field">
+        <label for="login-password">Password</label>
+        <input id="login-password" name="password" type="password" required />
+      </div>
+      <button type="submit" class="btn btn-primary">Sign In</button>
+    </form>
+    <p style="margin-top:18px; font-size:0.9rem; color:#A5E8F5;">New to TravelGo? <a href="{{ url_for('page_register') }}" style="color:#FF9F43; font-weight:600;">Create an account</a></p>
+  </div>
+</section>
+{% endblock %}

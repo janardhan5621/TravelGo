@@ -1,0 +1,87 @@
+{% extends "base.html" %}
+{% block title %}My Bookings — TravelGo{% endblock %}
+{% block content %}
+<section class="section" style="border-top:none;">
+  <div class="container">
+    <div class="section-head">
+      <div>
+        <h1>My Bookings</h1>
+        <p>View booking summaries, seat numbers, hotel stays, and manage cancellations.</p>
+      </div>
+      <div style="display:flex; gap:10px; flex-wrap:wrap;">
+        <a href="{{ url_for('page_flights') }}" class="btn btn-outline">Book Transport</a>
+        <a href="{{ url_for('page_hotels') }}" class="btn btn-primary">Book Hotel</a>
+      </div>
+    </div>
+    <div id="bookings-notice" class="notice hidden"></div>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Booking ID</th>
+            <th>Type</th>
+            <th>Details</th>
+            <th>Date</th>
+            <th>Seats / Rooms</th>
+            <th>Total</th>
+            <th>Status</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for b in bookings %}
+          <tr>
+            <td class="mono"><a href="{{ url_for('page_booking_summary', booking_id=b.booking_id) }}" style="color:#39a9db; text-decoration:underline;">{{ b.booking_id }}</a></td>
+            <td>{{ b.booking_type|title }}</td>
+            <td>
+              <strong>{{ b.package_title }}</strong>
+              <div style="font-size:0.8rem; color:var(--subtle);">{{ b.destination_name }}</div>
+            </td>
+            <td class="mono">
+              {% if b.booking_type == 'hotel' %}
+                {{ b.check_in }} → {{ b.check_out }}
+              {% else %}
+                {{ b.travel_date }}
+              {% endif %}
+            </td>
+            <td class="mono">
+              {% if b.selected_seats %}
+                {{ b.selected_seats|join(', ') }}
+              {% elif b.booking_type == 'hotel' %}
+                {{ b.rooms }} rm · {{ b.number_of_travellers }} guest(s)
+              {% else %}
+                {{ b.number_of_travellers }} traveller(s)
+              {% endif %}
+            </td>
+            <td class="mono">${{ "{:,.2f}".format(b.total_price) }}</td>
+            <td>
+              <span class="status-text {{ 'status-cancelled' if b.booking_status == 'Cancelled' else ('status-pending' if b.booking_status == 'Pending' else 'status-confirmed') }}">
+                {{ b.booking_status }}
+              </span>
+            </td>
+            <td>
+              <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
+                <a href="{{ url_for('page_booking_summary', booking_id=b.booking_id) }}" class="btn btn-outline">Summary</a>
+                {% if b.booking_status != 'Cancelled' %}
+                  <button type="button" class="btn btn-outline" data-cancel-prompt="{{ b.booking_id }}">Cancel</button>
+                  <span class="inline-confirm hidden" data-confirm-wrap="{{ b.booking_id }}">
+                    <button type="button" class="btn btn-danger" data-cancel-confirm="{{ b.booking_id }}">Confirm</button>
+                    <button type="button" class="btn btn-outline" data-cancel-abort="{{ b.booking_id }}">Keep</button>
+                  </span>
+                {% endif %}
+              </div>
+            </td>
+          </tr>
+          {% else %}
+          <tr>
+            <td colspan="8" style="color:var(--muted); padding:28px; text-align:center;">
+              You have no bookings yet. Search <a href="{{ url_for('page_flights') }}" style="color:#39a9db;">flights</a>, <a href="{{ url_for('page_trains') }}" style="color:#39a9db;">trains</a>, <a href="{{ url_for('page_buses') }}" style="color:#39a9db;">buses</a>, or <a href="{{ url_for('page_hotels') }}" style="color:#39a9db;">hotels</a> to reserve your first trip.
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+{% endblock %}

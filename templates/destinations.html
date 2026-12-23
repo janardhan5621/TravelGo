@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% block title %}Destinations — TravelGo{% endblock %}
+{% block content %}
+<section class="section" style="border-top:none;">
+  <div class="container">
+    <div class="section-head">
+      <div>
+        <h1>Travel Destinations</h1>
+        <p>Explore regions curated for culture, landscapes, and seamless booking.</p>
+      </div>
+    </div>
+    <div class="grid-3">
+      {% for dest in destinations %}
+      <article class="card">
+        <div class="card-media"><img src="{{ dest.display_image }}" alt="{{ dest.name }}" /></div>
+        <div class="card-body">
+          <div class="meta"><span>{{ dest.country }}</span><span>·</span><span>{{ dest.region }}</span><span>·</span><span>{{ dest.best_season }}</span></div>
+          <h3 class="card-title">{{ dest.name }}</h3>
+          <p style="color:var(--muted); margin:0; font-size:0.92rem;">{{ dest.description }}</p>
+          <div class="card-footer">
+            <span class="mono" style="font-weight:600;">Est. ${{ "{:,.0f}".format(dest.estimated_budget) }}</span>
+            <a href="{{ url_for('page_destination_details', destination_id=dest.destination_id) }}" class="btn btn-primary">Explore</a>
+          </div>
+        </div>
+      </article>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+{% endblock %}

@@ -1,0 +1,62 @@
+{% extends "base.html" %}
+{% block title %}Admin Dashboard — TravelGo{% endblock %}
+{% block content %}
+<section id="admin-dashboard-root" class="section" style="border-top:none;">
+  <div class="container">
+    <div class="section-head">
+      <div>
+        <h1>Admin Dashboard</h1>
+        <p>Manage destinations, packages, availability, and customer bookings. <span id="pkg-count-note"></span></p>
+      </div>
+    </div>
+    <div id="admin-notice" class="notice hidden"></div>
+
+    <div class="stats-row">
+      <div class="stat-box"><div class="stat-label">Registered Users</div><div id="stat-users" class="stat-value mono">—</div></div>
+      <div class="stat-box"><div class="stat-label">Destinations</div><div id="stat-dests" class="stat-value mono">—</div></div>
+      <div class="stat-box"><div class="stat-label">Total Bookings</div><div id="stat-bookings" class="stat-value mono">—</div></div>
+      <div class="stat-box"><div class="stat-label">Active Revenue</div><div id="stat-revenue" class="stat-value mono">—</div></div>
+    </div>
+
+    <h2 style="font-size:1.4rem; margin-bottom:12px;">Customer Bookings</h2>
+    <div class="table-wrap" style="margin-bottom:32px;">
+      <table>
+        <thead>
+          <tr><th>ID</th><th>Traveller</th><th>Package</th><th>Date</th><th>Guests</th><th>Total</th><th>Status</th></tr>
+        </thead>
+        <tbody id="admin-bookings-body"></tbody>
+      </table>
+    </div>
+
+    <div class="grid-2">
+      <div class="card" style="padding:22px;">
+        <h3 style="margin-bottom:12px;">Add Destination</h3>
+        <form id="add-destination-form" class="form-stack">
+          <div class="field"><label>Name</label><input name="name" required /></div>
+          <div class="field"><label>Country</label><input name="country" required /></div>
+          <div class="field"><label>Estimated Budget (USD)</label><input name="estimated_budget" type="number" min="50" required /></div>
+          <div class="field"><label>Highlights (comma-separated)</label><input name="highlights" placeholder="Sunset cruise, Local cuisine" /></div>
+          <div class="field"><label>Description</label><textarea name="description" rows="2" required></textarea></div>
+          <button type="submit" class="btn btn-primary">Create Destination</button>
+        </form>
+      </div>
+
+      <div class="card" style="padding:22px;">
+        <h3 style="margin-bottom:12px;">Add Travel Package</h3>
+        <form id="add-package-form" class="form-stack">
+          <div class="field"><label>Destination</label><select id="new-pkg-dest" name="destination_id" required></select></div>
+          <div class="field"><label>Package Title</label><input name="title" required /></div>
+          <div class="grid-2" style="gap:10px;">
+            <div class="field"><label>Price (USD)</label><input name="price" type="number" min="20" required /></div>
+            <div class="field"><label>Duration (Days)</label><input name="duration" type="number" min="1" required /></div>
+          </div>
+          <div class="field"><label>Available Seats</label><input name="availability" type="number" min="0" required value="10" /></div>
+          <div class="field"><label>Inclusions (comma-separated)</label><input name="inclusions" placeholder="Hotel, Breakfast, Transfers" /></div>
+          <div class="field"><label>Description</label><textarea name="description" rows="2" required></textarea></div>
+          <button type="submit" class="btn btn-primary">Create Package</button>
+        </form>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}
